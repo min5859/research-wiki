@@ -82,20 +82,22 @@ def run_claude(prompt: str, model: str) -> str | None:
 
 def run_codex(prompt: str, model: str) -> str | None:
     import tempfile
-    tmp = tempfile.NamedTemporaryFile(suffix=".md", delete=False)
-    tmp.close()
-    try:
-        cmd = ["codex", "exec", "-", "-o", tmp.name, "--ephemeral"]
+    effort = ANALYSIS_CFG.get("codex", {}).get("effort", "")
+    # 논문 본문은 외부 입력이므로 빈 임시 디렉터리에서 읽기 전용으로 실행한다.
+    with tempfile.TemporaryDirectory(prefix="research-wiki-codex-") as tmp:
+        out = Path(tmp) / "output.md"
+        cmd = ["codex", "exec", "-", "-o", str(out), "--ephemeral",
+               "--skip-git-repo-check", "-s", "read-only"]
         if model:
             cmd += ["-m", model]
-        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True)
+        if effort:
+            cmd += ["--effort", effort]
+        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=tmp)
         if r.returncode != 0:
             log.error("codex error (exit=%d): %s", r.returncode, cli_error_detail(r.stderr))
             return None
-        output = Path(tmp.name).read_text()
+        output = out.read_text() if out.exists() else ""
         return output if output.strip() else None
-    finally:
-        Path(tmp.name).unlink(missing_ok=True)
 
 
 def run_cursor(prompt: str, model: str) -> str | None:

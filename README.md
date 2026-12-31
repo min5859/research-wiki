@@ -13,7 +13,7 @@ run.sh (macOS launchd 매일 04:00 KST)
   ├─ 1. discover.py   → HF Daily Papers + Semantic Scholar에서 상위 2편 선정
   ├─ 2. download.py   → arXiv PDF 다운로드
   ├─ 3. convert.py    → PDF → Markdown 변환 (pymupdf4llm)
-  ├─ 4. analyze.py    → Cursor Agent로 한국어 분석 리포트 생성
+  ├─ 4. analyze.py    → Codex CLI로 한국어 분석 리포트 생성
   └─ 5. publish.py    → GitHub Wiki에 자동 발행
 ```
 

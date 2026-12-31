@@ -27,5 +27,32 @@ class CursorInvocationTests(unittest.TestCase):
         self.assertIn("--trust", command)
 
 
+class CodexInvocationTests(unittest.TestCase):
+    def test_codex_is_the_provider_with_pinned_model_and_effort(self):
+        self.assertEqual(analyze.ANALYSIS_CFG["provider"], "codex")
+        model = analyze.ANALYSIS_CFG["codex"]["model"]
+        self.assertEqual(model, "gpt-6.2-sol")
+
+        def fake_run(cmd, **kwargs):
+            Path(cmd[cmd.index("-o") + 1]).write_text("분석 결과")
+            self.assertNotEqual(Path(kwargs["cwd"]), ROOT)
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with patch("analyze.subprocess.run", side_effect=fake_run) as run:
+            result = analyze.run_codex("프롬프트", model)
+
+        command = run.call_args.args[0]
+        self.assertEqual(result, "분석 결과")
+        self.assertEqual(run.call_args.kwargs["input"], "프롬프트")
+        self.assertEqual(command[command.index("-m") + 1], model)
+        self.assertEqual(command[command.index("--effort") + 1], "medium")
+        self.assertEqual(command[command.index("-s") + 1], "read-only")
+
+    def test_codex_failure_returns_none(self):
+        failed = subprocess.CompletedProcess(["codex"], 1, stdout="", stderr="model not found")
+        with patch("analyze.subprocess.run", return_value=failed):
+            self.assertIsNone(analyze.run_codex("프롬프트", "gpt-6.2-sol"))
+
+
 if __name__ == "__main__":
     unittest.main()

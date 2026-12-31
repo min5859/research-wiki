@@ -18,7 +18,7 @@ wiki:
 analysis:
   language: "ko"
   prompt_file: "prompts/analyze.md"
-  provider: "cursor"        # "claude" | "codex" | "cursor"
+  provider: "codex"         # "claude" | "codex" | "cursor"
   max_retries: 2           # Retry count when analysis output is not in Korean
 
   claude:
@@ -26,7 +26,8 @@ analysis:
     api_key: ""            # ANTHROPIC_API_KEY override for cron/oneshot
 
   codex:
-    model: ""              # codex CLI model (빈 값이면 기본 모델 사용)
+    model: "gpt-6.2-sol"   # codex CLI 0.180.0 이상 필요 (0.157.0 은 거부됨)
+    effort: "medium"       # 추론 강도 (빈 값이면 CLI 기본값)
 
   cursor:
     model: "claude-sonnet-5-5-medium"  # 한국어 논문 분석용

@@ -1,5 +1,10 @@
 # Research Wiki OCI 마이그레이션 계획
 
+2026-12-31 분석 provider 변경: `analysis.provider`를 `cursor`에서 `codex`로 바꾸고
+모델은 `gpt-6.2-sol`, 추론 강도는 `medium`으로 지정했습니다. Codex CLI 0.157.0은
+이 모델을 거부해 OCI `wiki-publisher`의 CLI를 0.180.0으로 올렸습니다.
+되돌리려면 `analysis.provider`만 `cursor`로 바꿉니다(Cursor 설정은 유지).
+
 2026-10-04 분석 모델 변경: `analysis.provider: cursor`를 유지하고
 `analysis.cursor.model`을 `claude-sonnet-5-medium`에서
 `claude-sonnet-5-5-medium`으로 올렸습니다. 기존 Medium 추론 수준은 유지합니다.
